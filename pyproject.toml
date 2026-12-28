@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dice-api"
+dynamic = ["version"]
+description = "HTTP API for rolling RPG dice"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["fastapi", "uvicorn"]
+
+[dependency-groups]
+dev = ["httpx2", "mypy", "pytest", "ruff"]
+
+[tool.hatch.version]
+path = "src/dice_api/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dice_api"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "scripts"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"

@@ -1,0 +1,638 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Dice API",
+    "description": "RPG dice rolling and statistics.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                },
+                "example": {
+                  "status": "ok",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "Internal error."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/roll": {
+      "post": {
+        "summary": "Roll Dice",
+        "operationId": "roll_dice_roll_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RollRequest"
+              },
+              "examples": {
+                "with_seed": {
+                  "summary": "With seed",
+                  "value": {
+                    "expression": "4d6kh3+2",
+                    "seed": 42
+                  }
+                },
+                "without_seed": {
+                  "summary": "Without seed",
+                  "value": {
+                    "expression": "d20+5"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RollResponse"
+                },
+                "example": {
+                  "total": 15,
+                  "terms": [
+                    {
+                      "type": "dice",
+                      "sign": 1,
+                      "notation": "4d6kh3",
+                      "rolls": [
+                        6,
+                        2,
+                        4,
+                        3
+                      ],
+                      "kept": [
+                        6,
+                        4,
+                        3
+                      ],
+                      "dropped": [
+                        2
+                      ],
+                      "subtotal": 13
+                    },
+                    {
+                      "type": "constant",
+                      "sign": 1,
+                      "subtotal": 2
+                    }
+                  ],
+                  "seed": 42
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INVALID_JSON": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_JSON",
+                        "message": "The request body is not valid JSON."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid expression, field or limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "SYNTAX_ERROR": {
+                    "value": {
+                      "error": {
+                        "code": "SYNTAX_ERROR",
+                        "message": "Expected the number of faces after 'd'.",
+                        "position": 2
+                      }
+                    }
+                  },
+                  "TOO_MANY_DICE": {
+                    "value": {
+                      "error": {
+                        "code": "TOO_MANY_DICE",
+                        "message": "At most 100 dice per expression.",
+                        "position": 0
+                      }
+                    }
+                  },
+                  "INVALID_REQUEST": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "Invalid field 'seed': Input should be a valid integer."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "Internal error."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stats": {
+      "post": {
+        "summary": "Stats",
+        "operationId": "stats_stats_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatsRequest"
+              },
+              "examples": {
+                "sum": {
+                  "summary": "Two dice and a bonus",
+                  "value": {
+                    "expression": "2d6+3"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsResponse"
+                },
+                "example": {
+                  "min": 1,
+                  "max": 4,
+                  "mean": 2.5,
+                  "distribution": [
+                    {
+                      "total": 1,
+                      "probability": 0.25
+                    },
+                    {
+                      "total": 2,
+                      "probability": 0.25
+                    },
+                    {
+                      "total": 3,
+                      "probability": 0.25
+                    },
+                    {
+                      "total": 4,
+                      "probability": 0.25
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INVALID_JSON": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_JSON",
+                        "message": "The request body is not valid JSON."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid expression, field or limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "UNSUPPORTED_IN_STATS": {
+                    "value": {
+                      "error": {
+                        "code": "UNSUPPORTED_IN_STATS",
+                        "message": "kh and kl are not supported in /stats.",
+                        "position": 3
+                      }
+                    }
+                  },
+                  "TOO_MANY_FACES": {
+                    "value": {
+                      "error": {
+                        "code": "TOO_MANY_FACES",
+                        "message": "At most 100 faces per die.",
+                        "position": 2
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "Internal error."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ConstantTermOut": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "constant",
+            "title": "Type"
+          },
+          "sign": {
+            "type": "integer",
+            "enum": [
+              1,
+              -1
+            ],
+            "title": "Sign"
+          },
+          "subtotal": {
+            "type": "integer",
+            "title": "Subtotal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sign",
+          "subtotal"
+        ],
+        "title": "ConstantTermOut"
+      },
+      "DiceTermOut": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "dice",
+            "title": "Type"
+          },
+          "sign": {
+            "type": "integer",
+            "enum": [
+              1,
+              -1
+            ],
+            "title": "Sign"
+          },
+          "notation": {
+            "type": "string",
+            "title": "Notation"
+          },
+          "rolls": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Rolls"
+          },
+          "kept": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Kept"
+          },
+          "dropped": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Dropped"
+          },
+          "subtotal": {
+            "type": "integer",
+            "title": "Subtotal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sign",
+          "notation",
+          "rolls",
+          "kept",
+          "dropped",
+          "subtotal"
+        ],
+        "title": "DiceTermOut"
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "EMPTY_EXPRESSION",
+          "EXPRESSION_TOO_LONG",
+          "SYNTAX_ERROR",
+          "INVALID_DICE_COUNT",
+          "INVALID_FACES",
+          "INVALID_KEEP",
+          "CONSTANT_TOO_LARGE",
+          "TOO_MANY_DICE",
+          "TOO_MANY_FACES",
+          "UNSUPPORTED_IN_STATS",
+          "INVALID_REQUEST",
+          "INVALID_JSON",
+          "NOT_FOUND",
+          "METHOD_NOT_ALLOWED",
+          "INTERNAL_ERROR"
+        ],
+        "title": "ErrorCode",
+        "description": "Public API codes. Renaming or removing one breaks the contract."
+      },
+      "ErrorDetail": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "position"
+        ],
+        "title": "ErrorDetail"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "version"
+        ],
+        "title": "HealthResponse"
+      },
+      "ProbabilityOut": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "probability": {
+            "type": "number",
+            "title": "Probability"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "probability"
+        ],
+        "title": "ProbabilityOut"
+      },
+      "RollRequest": {
+        "properties": {
+          "expression": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Expression"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expression"
+        ],
+        "title": "RollRequest"
+      },
+      "RollResponse": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "terms": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/DiceTermOut"
+                },
+                {
+                  "$ref": "#/components/schemas/ConstantTermOut"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "constant": "#/components/schemas/ConstantTermOut",
+                  "dice": "#/components/schemas/DiceTermOut"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Terms"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "terms",
+          "seed"
+        ],
+        "title": "RollResponse"
+      },
+      "StatsRequest": {
+        "properties": {
+          "expression": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Expression"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expression"
+        ],
+        "title": "StatsRequest"
+      },
+      "StatsResponse": {
+        "properties": {
+          "min": {
+            "type": "integer",
+            "title": "Min"
+          },
+          "max": {
+            "type": "integer",
+            "title": "Max"
+          },
+          "mean": {
+            "type": "number",
+            "title": "Mean"
+          },
+          "distribution": {
+            "items": {
+              "$ref": "#/components/schemas/ProbabilityOut"
+            },
+            "type": "array",
+            "title": "Distribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "min",
+          "max",
+          "mean",
+          "distribution"
+        ],
+        "title": "StatsResponse"
+      }
+    }
+  }
+}
