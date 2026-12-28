@@ -1,4 +1,4 @@
-"""Hand-written descent parser for the dice notation.
+"""Recursive descent parser for the dice notation.
 
 Grammar:
     expression = term { " "* ("+" | "-") " "* term }

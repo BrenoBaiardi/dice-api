@@ -109,7 +109,7 @@ limits are checked only after the whole expression is valid.
 
 - **Layers:** `parser.py`, `roller.py`, `stats.py` and `limits.py` are pure Python. Only
   `dice_api/api/` knows about FastAPI.
-- **Hand-written parser:** recursive descent style, with one method per grammar rule and a position
+- **Custom parser:** recursive descent style, with one method per grammar rule and a position
   in each error. Digits and letters are checked against explicit lists, so that look-alike Unicode
   characters are not accepted.
 - **Injectable generator:** `roll` accepts any object with `random()`; the application receives the
@@ -134,8 +134,8 @@ uv run python scripts/export_openapi.py --check  # what CI runs
 ```
 
 The tests in this repository cover the parser, rolling and statistics, plus smoke tests for each
-endpoint. Contract, load and end-to-end tests live in a separate repository, which accesses the API
-only over HTTP.
+endpoint. Contract, load and end-to-end tests are planned for a separate repository, which will
+access the API only over HTTP.
 
 ## Versioning and publishing
 
